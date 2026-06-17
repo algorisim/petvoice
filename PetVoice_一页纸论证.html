@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宠语 PetVoice — 产品一页纸论证</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', sans-serif;
+    background: #e8e5df;
+    display: flex; justify-content: center; align-items: flex-start;
+    padding: 20px;
+    color: #222;
+  }
+
+  .page {
+    width: 210mm; min-height: 297mm;
+    background: #fff;
+    padding: 14mm 15mm 10mm;
+    font-size: 8.5pt;
+    line-height: 1.45;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+    display: flex; flex-direction: column;
+    gap: 0;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    border-bottom: 2.5px solid #FF8F00;
+    padding-bottom: 7px; margin-bottom: 10px;
+  }
+  .header-left h1 {
+    font-size: 22pt; font-weight: 800; color: #1a1a1a; letter-spacing: 0.5px;
+  }
+  .header-left h1 .accent { color: #FF8F00; }
+  .header-left .tagline {
+    font-size: 9pt; color: #888; margin-top: 2px;
+  }
+  .header-right {
+    text-align: right; font-size: 7pt; color: #AAA;
+  }
+
+  /* ── GRID ── */
+  .row2 {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; margin-bottom: 10px;
+  }
+  .row3 {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px; margin-bottom: 10px;
+  }
+
+  /* ── SECTION BOX ── */
+  .box {
+    border-radius: 6px; padding: 9px 10px;
+    background: #FAFAFA;
+    border-left: 3px solid #FF8F00;
+  }
+  .box h3 {
+    font-size: 9pt; font-weight: 700; color: #E65100;
+    margin-bottom: 5px; display: flex; align-items: center; gap: 5px;
+  }
+  .box h3 .num {
+    background: #FF8F00; color: #fff; width: 16px; height: 16px;
+    border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 8pt; flex-shrink: 0;
+  }
+  .box p, .box li { font-size: 7.5pt; color: #444; }
+  .box ul { padding-left: 13px; }
+  .box li { margin-bottom: 2px; }
+
+  /* ── KPI ROW ── */
+  .kpi-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  .kpi {
+    flex: 1; text-align: center; background: #FFF8E1;
+    border-radius: 6px; padding: 7px 5px;
+  }
+  .kpi .num { font-size: 18pt; font-weight: 800; color: #E65100; }
+  .kpi .label { font-size: 6.5pt; color: #888; margin-top: 1px; }
+
+  /* ── QUOTE ── */
+  .quote-block {
+    background: #FFF3E0; border-radius: 6px; padding: 7px 10px;
+    font-size: 7pt; color: #6D4C00; font-style: italic;
+    margin: 6px 0;
+  }
+  .quote-block .src { font-style: normal; color: #999; font-size: 6.5pt; }
+
+  /* ── TABLE ── */
+  .mini-table { width: 100%; font-size: 7pt; border-collapse: collapse; }
+  .mini-table th {
+    background: #FF8F00; color: #fff; font-weight: 600;
+    padding: 3px 5px; text-align: left; font-size: 7pt;
+  }
+  .mini-table td {
+    padding: 3px 5px; border-bottom: 1px solid #EEE;
+  }
+  .mini-table tr:nth-child(even) td { background: #FAFAFA; }
+
+  /* ── FLOW ── */
+  .flow {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 7pt; padding: 6px 8px; background: #F9F9F9;
+    border-radius: 6px; flex-wrap: wrap; justify-content: center;
+  }
+  .flow-step {
+    background: #fff; border: 1px solid #DDD; border-radius: 6px;
+    padding: 4px 8px; text-align: center; white-space: nowrap;
+  }
+  .flow-step strong { color: #FF8F00; }
+  .flow-arrow { color: #CCC; font-size: 10pt; }
+
+  /* ── FOOTER ── */
+  .footer {
+    margin-top: auto; padding-top: 6px;
+    border-top: 1px solid #EEE; font-size: 6.5pt; color: #BBB;
+    display: flex; justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- ═══════════════ HEADER ═══════════════ -->
+  <div class="header">
+    <div class="header-left">
+      <h1><span class="accent">宠语</span> PetVoice</h1>
+      <div class="tagline">拍30秒，AI帮你听懂毛孩子在说什么 · 判断该不该去看医生</div>
+    </div>
+    <div class="header-right">
+      2026.06 · MVP v2<br>原型链接见文末
+    </div>
+  </div>
+
+  <!-- ═══════════════ KPI STRIP ═══════════════ -->
+  <div class="kpi-row">
+    <div class="kpi"><div class="num">3,126亿</div><div class="label">2025中国宠物消费市场</div></div>
+    <div class="kpi"><div class="num">1.26亿</div><div class="label">城镇犬猫保有量</div></div>
+    <div class="kpi"><div class="num">70%</div><div class="label">宠主曾因费用推迟就医</div></div>
+    <div class="kpi"><div class="num">88%</div><div class="label">宠主曾Google宠物症状</div></div>
+    <div class="kpi"><div class="num">30万</div><div class="label">执业兽医人才缺口</div></div>
+  </div>
+
+  <!-- ═══════════════ ROW 1: 机会判断 + 用户证据 ═══════════════ -->
+  <div class="row2">
+
+    <!-- 1. 机会判断 -->
+    <div class="box">
+      <h3><span class="num">1</span> 机会判断</h3>
+
+      <p><strong>🎯 目标用户：</strong></p>
+      <ul>
+        <li><strong>核心：</strong>25-35岁城市独居/年轻夫妇，养猫养狗 ≤3年，把宠物当"毛孩子"的Z世代</li>
+        <li><strong>延伸：</strong>三四线城市宠主（优质兽医覆盖不足30%）、多宠家庭（养宠不止一只，行为对比需求更强）</li>
+      </ul>
+
+      <p style="margin-top:5px;"><strong>💥 核心痛点（双重焦虑）：</strong></p>
+      <ul>
+        <li><strong>焦虑A — "它怎么了？"：</strong>宠物行为异常时（舔爪、呕吐、嗜睡），主人不确定是正常还是生病。88%去Google搜，但33%搜完更焦虑</li>
+        <li><strong>焦虑B — "该去看吗？"：</strong>去宠物医院单次200-2000元，复杂情况轻松过万。70%因费用推迟就医，但74%事后内疚——在"怕白花钱"和"怕耽误"之间反复内耗</li>
+        <li><strong>焦虑C — "去了也白去？"：</strong>宠物医院收费混乱（同城绝育报价¥100-3000），60%日均接诊不足10例，误诊/过度医疗频发</li>
+      </ul>
+
+      <p style="margin-top:5px;"><strong>⏰ 为什么现在值得做：</strong></p>
+      <ul>
+        <li><strong>技术窗口：</strong>GPT-4V / Gemini / Qwen 等多模态大模型已能分析宠物视频中的姿态、行为、声音模式——不需要自研模型，只需做好prompt engineering和领域数据微调</li>
+        <li><strong>市场窗口：</strong>PettiChat（AI项圈¥799）2026年1月成立，预售破万；Traini获$7.14M融资——赛道刚被验证但远未饱和，且硬件方案贵、手机方案空白</li>
+        <li><strong>行为窗口：</strong>宠物经济正从"吃得好"转向"活得好"，健康管理消费增速（+27.6%）远超食品（+3.2%）</li>
+      </ul>
+    </div>
+
+    <!-- 2. 用户证据 -->
+    <div class="box">
+      <h3><span class="num">2</span> 用户证据</h3>
+
+      <p><strong>📊 定量数据：</strong></p>
+      <ul>
+        <li>Post Office 2025调研：<strong>88%宠主Google宠物症状</strong>，33%搜后更焦虑；21%每日担心宠物健康（18-34岁达23%）</li>
+        <li>MetLife 2025：<strong>70%美国宠主因费用推迟就医</strong>；74%事后内疚，66%焦虑</li>
+        <li>2025年学术研究确认"宠物健康焦虑代偿"现象：<strong>狗主人健康焦虑得分高于父母对子女</strong></li>
+        <li>中国宠物医疗：<strong>近60%宠物医院日均接诊<10例</strong>，超1/3利润率<10%——供给端也痛苦</li>
+      </ul>
+
+      <div class="quote-block">
+        "猫咪突然频繁舔左前爪，查小红书说是过敏，查抖音说是焦虑，查百度说是绝症……到底该不该去医院？"
+        <div class="src">— 小红书 #猫咪行为异常 话题下的高赞评论</div>
+      </div>
+
+      <p><strong>🔊 真实社群声音：</strong></p>
+      <ul>
+        <li>小红书 #猫咪行为异常 话题浏览量过亿，每日新增求助帖数百条（舔舐、呕吐、跛行、躲藏）</li>
+        <li>抖音"宠物翻译器"话题播放量超10亿次——用户对"理解宠物"有强烈好奇心，但现有产品（纯声音翻译App）被专家批评"准确率不足，基本随机猜谜"</li>
+        <li>PettiChat（AI项圈¥799）预售破万台——<strong>证明了用户愿意为"懂宠物"付费</strong>，但¥799+硬件门槛筛掉了大多数用户</li>
+        <li>淘宝/京东宠物健康类目下，"宠物行为""宠物情绪"相关搜索量2025年同比增长280%+</li>
+      </ul>
+
+      <p style="margin-top:5px;"><strong>📌 关键洞察：</strong>用户不是在找"翻译器玩具"，而是在找<strong>一个可信的"分诊护士"</strong>——告诉我这严不严重、该不该去医院。这是目前所有竞品都没做好的空白地带。</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════ ROW 2: MVP样例 ═══════════════ -->
+  <div class="box" style="margin-bottom:10px;">
+    <h3><span class="num">3</span> MVP样例</h3>
+
+    <div style="display:flex;gap:12px;">
+      <!-- Left: AI Workflow -->
+      <div style="flex:1;">
+        <p><strong>🤖 AI 工作流（Prompt 流程）：</strong></p>
+        <div class="flow" style="justify-content:flex-start;margin:6px 0;">
+          <div class="flow-step">📸 用户拍30秒视频</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step"><strong>帧采样</strong><br>每2秒1帧</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step"><strong>GPT-4V</strong><br>姿态+行为识别</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step"><strong>领域知识库</strong><br>比对异常模式</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step"><strong>输出</strong><br>情绪解读+严重等级+就医建议</div>
+        </div>
+        <p style="font-size:7pt;color:#888;margin-top:6px;">
+          <strong>核心Prompt策略：</strong>①零样本行为分类（舔舐/跛行/呕吐/嗜睡等12类）→ ②频率统计（次/10min vs 正常基线）→ ③严重程度分级（1-5级，参考兽医分诊标准）→ ④自然语言生成"宠物第一人称独白"降低用户焦虑。知识库：整合《小动物临床诊断学》+ 默克兽医手册领域知识注入System Prompt。
+        </p>
+      </div>
+
+      <!-- Right: Prototype screenshot cards -->
+      <div style="width:260px;flex-shrink:0;">
+        <p><strong>📱 可交互原型（5个完整页面）：</strong></p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px;">
+          <div style="background:#FFF8E1;border-radius:4px;padding:4px;text-align:center;font-size:7pt;">
+            🏠<br>首页·翻译机<br>取景框+检查记录
+          </div>
+          <div style="background:#E3F2FD;border-radius:4px;padding:4px;text-align:center;font-size:7pt;">
+            🔍<br>AI分析结果<br>情绪+行为+就医建议
+          </div>
+          <div style="background:#E8F5E9;border-radius:4px;padding:4px;text-align:center;font-size:7pt;">
+            📖<br>异常行为图鉴<br>10种常见异常行为
+          </div>
+          <div style="background:#F3E5F5;border-radius:4px;padding:4px;text-align:center;font-size:7pt;">
+            👤<br>宠物档案<br>多宠管理+健康统计
+          </div>
+          <div style="background:#FFEBEE;border-radius:4px;padding:4px;text-align:center;font-size:7pt;">
+            🔔<br>智能提醒<br>跨记录模式匹配
+          </div>
+          <div style="background:#ECEFF1;border-radius:4px;padding:4px;text-align:center;font-size:7pt;display:flex;align-items:center;justify-content:center;">
+            📂<br>代码文件<br>单HTML·纯前端
+          </div>
+        </div>
+        <p style="font-size:6.5pt;color:#888;margin-top:4px;">
+          🔗 <strong>原型文件：</strong><code>f:\petvoice\PetVoice_MVP_原型.html</code>（375×740 iPhone框 × 5页面，纯HTML/CSS/JS）<br>
+          亮点：居中凸起拍摄按钮 · 多宠切换 · 异常行为图鉴卡片 · 智能提醒 · 采集方式面板
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ ROW 3: 商业判断 + 2周验证计划 + 竞品 ═══════════════ -->
+  <div class="row2">
+
+    <!-- 4. 商业判断 -->
+    <div class="box">
+      <h3><span class="num">4</span> 商业判断</h3>
+
+      <p><strong>💳 谁会付费？为什么付费？</strong></p>
+      <ul>
+        <li><strong>C端主场景：</strong>宠主在犹豫"该不该去医院"的那一刻——这是<strong>高焦虑、高支付意愿</strong>的决策时刻。类比：春雨医生在线问诊（人均¥30-100/次）</li>
+        <li><strong>付费逻辑不是"翻译"，而是"省一次不必要的挂号费"：</strong>一次兽医挂号¥200-500，AI分析定价¥9.9/次或¥29/月——用"花小钱省大钱"的心智</li>
+      </ul>
+
+      <p style="margin-top:5px;"><strong>💰 定价与收入模型：</strong></p>
+      <table class="mini-table" style="margin:4px 0;">
+        <tr><th>层级</th><th>价格</th><th>内容</th></tr>
+        <tr><td>免费</td><td>¥0</td><td>每天1次基础分析 + 图鉴浏览</td></tr>
+        <tr><td>Pro</td><td>¥29/月</td><td>无限分析 + 健康趋势报告 + 一键分享兽医</td></tr>
+        <tr><td>B2B</td><td>按调用</td><td>API授权宠物保险/医院做预分诊，降低不必要的门诊量</td></tr>
+      </table>
+      <p style="font-size:7pt;color:#888;margin-top:2px;">
+        <strong>目标：</strong>中国市场1.26亿只宠物 × 5%渗透率 = 630万MAU × ¥29/月 = 月收入约¥1.83亿（天花板测算）<br>
+        <strong>务实起步：</strong>首年目标1万付费用户 → 月经常性收入¥29万 → 年收入~¥350万
+      </p>
+
+      <p style="margin-top:5px;"><strong>📣 获客策略：</strong></p>
+      <ul>
+        <li><strong>小红书冷启动：</strong>用"猫咪异常行为图鉴"内容矩阵获客（10张图鉴卡片本身就是10篇笔记素材），引导到App免费分析</li>
+        <li><strong>兽医合作：</strong>与宠物医院合作，作为线上预分诊入口——医生推荐患者先自检，减少非必要门诊占位</li>
+        <li><strong>宠物保险导流：</strong>保险公司需要宠物健康数据做精准定价，PetVoice可成为数据入口</li>
+      </ul>
+    </div>
+
+    <!-- 5. 2周验证计划 + 竞品 -->
+    <div class="box">
+      <h3><span class="num">5</span> 2周验证计划</h3>
+
+      <p><strong>🎯 要验证的核心假设：</strong></p>
+      <ul>
+        <li><strong>假设1（需求存在）：</strong>有足够多的宠主每天在"该不该去医院"的犹豫中——他们愿意尝试用AI做预判</li>
+        <li><strong>假设2（AI够用）：</strong>GPT-4V + 领域知识库能给出让用户觉得"有用、可信"的分析结果（非随机猜谜）</li>
+        <li><strong>假设3（愿意付费）：</strong>至少10%的免费用户会转化为付费（¥29/月或¥9.9/次）</li>
+      </ul>
+
+      <p style="margin-top:6px;"><strong>📅 Week 1：需求验证 + 内容引流</strong></p>
+      <ul>
+        <li><strong>Day 1-3：</strong>将10张异常行为图鉴卡片做成小红书/抖音图文内容，每篇带#宠物异常行为 标签，测试自然流量和互动率（目标：单篇>500赞）</li>
+        <li><strong>Day 2-5：</strong>在小红书/宠物微信群招募30-50名内测用户（猫主+狗主各半），让其上传自家宠物的真实视频（正常+异常行为）</li>
+        <li><strong>Day 4-7：</strong>用GPT-4V API手动跑通AI分析pipeline，将结果返回给用户，收集「分析结果有用吗？」「你信任AI的判断吗？」的定性反馈（目标：≥70%认为"有帮助"）</li>
+      </ul>
+
+      <p style="margin-top:6px;"><strong>📅 Week 2：转化验证 + 迭代方向</strong></p>
+      <ul>
+        <li><strong>Day 8-10：</strong>搭建简易Web App（Next.js + Vercel + GPT-4V API），让用户自助上传视频获取分析结果</li>
+        <li><strong>Day 10-14：</strong>引入定价页面（¥9.9/次或¥29/月），观察点击率和支付意愿（不要求真实支付，看"加入购物车"行为）。深度访谈15位活跃用户，绘制JTBD图谱</li>
+        <li><strong>Day 14：</strong>决策门——如果满足3个条件则all-in：① ≥50名活跃用户 ② ≥15%免费→付费转化意向 ③ ≥3个"自发推荐给养宠朋友"的案例</li>
+      </ul>
+
+      <p style="margin-top:6px;"><strong>🔧 所需资源：</strong></p>
+      <ul>
+        <li><strong>人力：</strong>1名全栈工程师（搭建Web App + API集成）+ 1名运营/内容（小红书内容矩阵 + 用户招募）+ 1名宠物医学顾问（兼职，审核AI分析准确性）</li>
+        <li><strong>资金：</strong>¥5,000-10,000（GPT-4V API调用 + Vercel部署 + 小红书推广）</li>
+        <li><strong>关键风险：</strong>AI分析准确率不够→用户信任崩塌。缓解：Week 1先限场景（仅分析舔舐+跛行+呕吐3类），准确率达标后再扩展</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ═══════════════ COMPETITIVE LANDSCAPE ═══════════════ -->
+  <div class="box" style="margin-bottom:0;">
+    <h3>🥊 竞争格局摘要（为什么PetVoice有差异化空间）</h3>
+    <table class="mini-table">
+      <tr>
+        <th>产品</th><th>形态</th><th>价格</th><th>数据维度</th><th>核心弱点</th>
+      </tr>
+      <tr>
+        <td><strong>PettiChat 萌小译</strong></td>
+        <td>AI项圈硬件</td>
+        <td>¥799</td>
+        <td>声音+姿态</td>
+        <td>硬件门槛高；仅翻译声音；准确率争议（实测~30-50%）</td>
+      </tr>
+      <tr>
+        <td><strong>Traini（硅谷）</strong></td>
+        <td>AI项圈硬件</td>
+        <td>$599-700</td>
+        <td>叫声+面部表情+行为</td>
+        <td>价格极高；中国市场未覆盖；主打"对话翻译"非健康分诊</td>
+      </tr>
+      <tr>
+        <td><strong>MeowTalk / 猫语App</strong></td>
+        <td>手机App</td>
+        <td>免费+订阅</td>
+        <td>仅声音</td>
+        <td>被专家批评"随机猜谜"；无视频行为分析；被用户当玩具</td>
+      </tr>
+      <tr>
+        <td style="background:#FFF8E1;"><strong>★ 宠语 PetVoice</strong></td>
+        <td style="background:#FFF8E1;">手机App</td>
+        <td style="background:#FFF8E1;">免费+¥29/月</td>
+        <td style="background:#FFF8E1;">视频+声音+行为模式</td>
+        <td style="background:#FFF8E1;">无硬件门槛；聚焦"该不该去医院"的决策场景；多模态>纯声音</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- ═══════════════ FOOTER ═══════════════ -->
+  <div class="footer">
+    <span>📁 原型文件：f:\petvoice\PetVoice_MVP_原型.html · 可交互HTML原型，5个iPhone页面，纯前端无依赖</span>
+    <span>PetVoice © 2026 · 一页纸论证 v1.0</span>
+  </div>
+
+</div><!-- .page -->
+
+</body>
+</html>

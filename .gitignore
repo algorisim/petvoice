@@ -1,0 +1,14 @@
+# Word temp files
+~$*.docx
+~$*.doc
+
+# Python
+__pycache__/
+*.pyc
+
+# Claude
+.claude/
+
+# OS
+.DS_Store
+Thumbs.db

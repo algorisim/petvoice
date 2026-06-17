@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宠语 PetVoice - MVP原型 v2</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
+    background: #f0ece6;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 30px 20px;
+  }
+  .container {
+    display: flex;
+    gap: 28px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .phone {
+    width: 375px; height: 740px;
+    background: #fff;
+    border-radius: 40px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .phone-label {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #888;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+
+  /* Status Bar */
+  .status-bar {
+    display: flex; justify-content: space-between;
+    padding: 14px 28px 6px;
+    font-size: 12px; font-weight: 600;
+    color: #333; background: #fff;
+  }
+
+  /* Header */
+  .header {
+    padding: 6px 24px 14px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .header h1 { font-size: 21px; font-weight: 700; color: #1a1a1a; }
+  .header .sub { font-size: 11px; color: #999; margin-top: 1px; }
+
+  /* Scroll area */
+  .scroll { flex: 1; overflow-y: auto; padding: 0 24px 20px; }
+
+  /* ========== PAGE 1: HOME - 随身翻译机 ========== */
+
+  /* Viewfinder */
+  .viewfinder {
+    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+    border-radius: 18px; padding: 12px 12px 0; margin-bottom: 14px;
+    position: relative; overflow: hidden;
+  }
+  .viewfinder-inner {
+    background: #111;
+    border-radius: 12px 12px 0 0;
+    height: 150px; position: relative;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+  }
+  .viewfinder-inner .lens-icon {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; margin-bottom: 8px;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 0 0 rgba(255,143,0,0.4); }
+    50% { box-shadow: 0 0 0 16px rgba(255,143,0,0); }
+  }
+  .viewfinder-inner .hint {
+    font-size: 13px; color: rgba(255,255,255,0.7);
+  }
+  .viewfinder-inner .hint strong { color: #FF8F00; }
+  .viewfinder-bar {
+    background: #222; border-radius: 0 0 12px 12px;
+    padding: 10px 14px; display: flex; gap: 10px;
+    justify-content: center;
+  }
+  .capture-btn {
+    flex: 1; background: #FF8F00; color: #fff;
+    border: none; border-radius: 22px; padding: 11px 0;
+    font-size: 14px; font-weight: 700; letter-spacing: 0.5px;
+    cursor: pointer; text-align: center;
+    transition: transform 0.15s;
+  }
+  .capture-btn:hover { transform: scale(1.03); }
+  .capture-btn.secondary {
+    background: rgba(255,255,255,0.12); color: #fff; font-weight: 500;
+  }
+
+  /* One-line value prop */
+  .value-prop {
+    text-align: center; font-size: 14px; color: #555; margin-bottom: 18px;
+    line-height: 1.6;
+  }
+  .value-prop .highlight { background: #FFF3E0; color: #E65100; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+
+  /* Check Records — replaces old Timeline */
+  .section-header {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 10px;
+  }
+  .section-header .title { font-size: 15px; font-weight: 700; color: #333; }
+  .section-header .count { font-size: 11px; color: #BBB; }
+
+  .check-record {
+    display: flex; gap: 12px; padding: 12px 14px;
+    background: #FAFAFA; border-radius: 14px; margin-bottom: 8px;
+    align-items: center;
+    transition: background 0.2s;
+  }
+  .check-record:hover { background: #FFF8F0; }
+  .record-thumb {
+    width: 48px; height: 48px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; flex-shrink: 0;
+  }
+  .record-thumb.normal { background: #E8F5E9; }
+  .record-thumb.warn  { background: #FFF3E0; }
+  .record-thumb.alert { background: #FFEBEE; }
+  .record-info { flex:1; min-width: 0; }
+  .record-info .label { font-size: 13px; font-weight: 600; color: #333; }
+  .record-info .label .ai-badge { font-size: 9px; background: #E3F2FD; color: #1565C0; padding: 2px 6px; border-radius: 6px; margin-left: 6px; font-weight: 500; }
+  .record-info .summary { font-size: 11px; color: #999; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .record-time { font-size: 11px; color: #CCC; flex-shrink: 0; }
+
+  .empty-state {
+    text-align: center; padding: 30px 20px; color: #CCC;
+    font-size: 13px; line-height: 1.8;
+  }
+  .empty-state .big-icon { font-size: 40px; margin-bottom: 8px; }
+
+  /* ========== PAGE 2: AI RESULT ========== */
+
+  .video-still {
+    background: #111; border-radius: 16px; height: 180px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 50px; margin-bottom: 14px;
+    position: relative;
+  }
+  .video-still .timestamp { position: absolute; bottom: 10px; right: 14px; font-size: 10px; color: rgba(255,255,255,0.6); background: rgba(0,0,0,0.5); padding: 2px 8px; border-radius: 6px; }
+
+  .result-block {
+    background: #fff; border-radius: 16px; padding: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.05); margin-bottom: 10px;
+  }
+  .emotion-banner { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .emotion-banner .big-emoji { font-size: 36px; }
+  .emotion-banner .label { font-size: 17px; font-weight: 700; color: #333; }
+  .emotion-banner .conf { font-size: 11px; color: #999; }
+
+  .tag-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .tag { font-size: 11px; padding: 4px 10px; border-radius: 10px; font-weight: 500; }
+  .tag.warn { background: #FFEBEE; color: #C62828; }
+  .tag.info { background: #E3F2FD; color: #1565C0; }
+  .tag.ok   { background: #E8F5E9; color: #2E7D32; }
+
+  .ai-speech {
+    background: #FFF8E1; border-radius: 12px; padding: 14px;
+    font-size: 13px; color: #5D4037; line-height: 1.7;
+  }
+  .ai-speech b { color: #E65100; }
+  .action-row { display: flex; gap: 8px; margin-top: 10px; }
+  .btn { padding: 8px 16px; border-radius: 18px; font-size: 12px; font-weight: 600; border: none; cursor: pointer; text-align: center; }
+  .btn.primary { background: #FF8F00; color: #fff; }
+  .btn.outline { background: #fff; color: #FF8F00; border: 1px solid #FF8F00; }
+  .btn.danger-outline { background: #fff; color: #C62828; border: 1px solid #E53935; }
+
+  /* ========== PAGE 3: ALERTS (based on checks) ========== */
+  .alert-item {
+    background: #fff; border-left: 4px solid #FF8F00;
+    border-radius: 12px; padding: 14px; margin-bottom: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .alert-item.high { border-left-color: #E53935; }
+  .alert-item .alert-name { font-size: 14px; font-weight: 700; color: #333; margin-bottom: 3px; }
+  .alert-item .alert-meta { font-size: 11px; color: #999; margin-bottom: 6px; }
+  .alert-item .alert-body { font-size: 12px; color: #666; line-height: 1.6; }
+  .compare-badge { font-size: 10px; background: #FFEBEE; color: #C62828; padding: 2px 8px; border-radius: 8px; font-weight: 600; margin-left: 6px; }
+
+  /* ========== PAGE 4: WEEKLY (based on checks) ========== */
+  .week-summary {
+    background: linear-gradient(135deg, #ECEFF1, #CFD8DC);
+    border-radius: 16px; padding: 18px; margin-bottom: 12px;
+    text-align: center;
+  }
+  .week-summary .big-score { font-size: 48px; font-weight: 800; color: #37474F; }
+  .week-summary .score-label { font-size: 12px; color: #78909C; margin-top: 2px; }
+  .week-detail { font-size: 12px; color: #546E7A; margin-top: 8px; line-height: 1.6; }
+
+  .insight-box {
+    border-radius: 14px; padding: 14px; margin-bottom: 10px;
+  }
+  .insight-box.caution { background: #FFF8E1; }
+  .insight-box.good { background: #E8F5E9; }
+  .insight-box h4 { font-size: 13px; margin-bottom: 6px; }
+  .insight-box.caution h4 { color: #E65100; }
+  .insight-box.good h4 { color: #2E7D32; }
+  .insight-box p { font-size: 12px; line-height: 1.7; color: #555; }
+
+  .check-calendar { display: flex; gap: 4px; margin-top: 8px; }
+  .day-dot { flex: 1; height: 36px; border-radius: 6px; }
+  .day-dot.checked { background: #FF8F00; }
+  .day-dot.missed { background: #EEE; }
+
+  /* ========== NAV ========== */
+  .nav {
+    display:flex; justify-content:space-around; align-items:flex-end;
+    padding:8px 16px 18px; border-top:1px solid #f0f0f0; background:#fff;
+    position: relative;
+  }
+  .nav-item { display:flex; flex-direction:column; align-items:center; gap:3px; font-size:10px; color:#BBB; cursor:pointer; }
+  .nav-item.active { color:#FF8F00; }
+  .nav-item .nav-icon { font-size:20px; }
+
+  /* Center capture button — raised & prominent */
+  .nav-capture {
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    width:56px; height:56px; border-radius:50%;
+    background: linear-gradient(135deg, #FF8F00, #F57C00);
+    color: #fff; font-size: 24px;
+    box-shadow: 0 4px 14px rgba(255,143,0,0.45);
+    cursor: pointer; border: 3px solid #fff;
+    margin-top: -28px; /* half-raised above nav */
+    transition: transform 0.15s, box-shadow 0.15s;
+    position: relative; z-index: 2;
+  }
+  .nav-capture:hover { transform: scale(1.08); box-shadow: 0 6px 20px rgba(255,143,0,0.55); }
+  .nav-capture-label {
+    font-size:9px; color:#BBB; text-align:center; margin-top:2px;
+  }
+
+  /* ========== PAGE: BEHAVIOR ATLAS ========== */
+  .atlas-search {
+    background: #F5F5F5; border-radius: 22px; padding: 10px 16px;
+    display: flex; align-items: center; gap: 8px; margin-bottom: 16px;
+    font-size: 13px; color: #BBB;
+  }
+  .atlas-category-tabs {
+    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px;
+    scrollbar-width: none;
+  }
+  .atlas-category-tabs::-webkit-scrollbar { display: none; }
+  .atlas-cat-tab {
+    padding: 7px 15px; border-radius: 18px; font-size: 12px; font-weight: 600;
+    white-space: nowrap; cursor: pointer; flex-shrink: 0;
+    background: #F5F5F5; color: #888;
+    transition: all 0.15s;
+  }
+  .atlas-cat-tab.active { background: #FF8F00; color: #fff; }
+
+  .atlas-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  }
+  .atlas-card {
+    background: #fff; border-radius: 16px; overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    cursor: pointer; transition: transform 0.15s;
+  }
+  .atlas-card:hover { transform: translateY(-2px); }
+  .atlas-card-img {
+    height: 100px; display: flex; align-items: center; justify-content: center;
+    font-size: 48px; position: relative;
+  }
+  .atlas-card-img .severity-dot {
+    position: absolute; top: 8px; right: 10px;
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+  .atlas-card-img .severity-dot.low  { background: #4CAF50; }
+  .atlas-card-img .severity-dot.mid  { background: #FF9800; }
+  .atlas-card-img .severity-dot.high { background: #E53935; }
+  .atlas-card-body {
+    padding: 10px 12px 12px;
+  }
+  .atlas-card-body .card-title {
+    font-size: 13px; font-weight: 700; color: #333; margin-bottom: 4px;
+  }
+  .atlas-card-body .card-desc {
+    font-size: 10px; color: #999; line-height: 1.4;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .atlas-card-body .card-tags {
+    display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap;
+  }
+  .atlas-card-body .card-tags .sev-tag {
+    font-size: 9px; padding: 2px 7px; border-radius: 6px; font-weight: 600;
+  }
+  .sev-tag.red  { background: #FFEBEE; color: #C62828; }
+  .sev-tag.orange { background: #FFF3E0; color: #E65100; }
+  .sev-tag.green { background: #E8F5E9; color: #2E7D32; }
+
+  /* Atlas detail modal-like section */
+  .atlas-highlight {
+    background: linear-gradient(135deg, #FF8F00, #F57C00); border-radius: 16px;
+    padding: 16px; margin-bottom: 14px; color: #fff;
+  }
+  .atlas-highlight h3 { font-size: 15px; margin-bottom: 4px; }
+  .atlas-highlight p { font-size: 11px; opacity: 0.9; line-height: 1.5; }
+
+  /* ========== Action sheet mock ========== */
+  .action-sheet {
+    position: absolute; bottom: 0; left:0; right:0;
+    background: #fff; border-radius: 20px 20px 0 0;
+    padding: 20px 24px 30px;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+    z-index: 10;
+  }
+  .action-sheet .option {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 0; border-bottom: 1px solid #f5f5f5;
+    font-size: 15px; font-weight: 500; color: #333;
+  }
+  .action-sheet .option:last-child { border-bottom: none; }
+  .action-sheet .option .opt-icon { font-size: 24px; width: 36px; text-align: center; }
+  .action-sheet .cancel { text-align: center; padding: 12px 0; color: #999; font-size: 14px; font-weight: 500; cursor: pointer; }
+
+  /* ========== PAGE 5: PROFILE & PETS ========== */
+  .user-card {
+    display: flex; align-items: center; gap: 14px;
+    background: #fff; border-radius: 16px; padding: 16px;
+    margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .user-avatar {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: #FFE0B2; display: flex; align-items: center; justify-content: center;
+    font-size: 26px; flex-shrink: 0;
+  }
+  .user-info h3 { font-size: 16px; font-weight: 700; color: #333; }
+  .user-info .meta { font-size: 11px; color: #999; margin-top: 2px; }
+
+  .section-title-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px;
+  }
+  .section-title-row .title { font-size: 15px; font-weight: 700; color: #333; }
+  .add-pet-btn {
+    background: #FF8F00; color: #fff; border: none;
+    border-radius: 16px; padding: 6px 14px;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; gap: 4px;
+  }
+
+  .pet-card {
+    background: #fff; border-radius: 16px; padding: 14px 16px;
+    margin-bottom: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    display: flex; align-items: center; gap: 14px;
+    border: 2px solid transparent; transition: border-color 0.2s;
+    position: relative;
+  }
+  .pet-card.current { border-color: #FF8F00; }
+  .pet-card .current-badge {
+    position: absolute; top: -7px; right: 12px;
+    background: #FF8F00; color: #fff; font-size: 10px; font-weight: 600;
+    padding: 2px 10px; border-radius: 8px;
+  }
+  .pet-avatar {
+    width: 56px; height: 56px; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; flex-shrink: 0;
+  }
+  .pet-avatar.cat { background: #FFF3E0; }
+  .pet-avatar.dog { background: #E3F2FD; }
+  .pet-info { flex: 1; min-width: 0; }
+  .pet-info .pet-name { font-size: 15px; font-weight: 700; color: #333; }
+  .pet-info .pet-details { font-size: 11px; color: #888; margin-top: 3px; line-height: 1.5; }
+  .pet-info .pet-tags { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+  .pet-tag { font-size: 10px; padding: 2px 8px; border-radius: 8px; background: #F5F5F5; color: #777; font-weight: 500; }
+  .pet-card .edit-btn {
+    background: none; border: 1px solid #DDD; color: #888;
+    border-radius: 14px; padding: 5px 12px; font-size: 11px; cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .profile-menu-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 0; border-bottom: 1px solid #f5f5f5;
+    font-size: 14px; color: #333;
+  }
+  .profile-menu-item:last-child { border-bottom: none; }
+  .profile-menu-item .menu-icon { font-size: 20px; width: 28px; text-align: center; }
+  .profile-menu-item .arrow { margin-left: auto; color: #CCC; font-size: 14px; }
+
+  /* Pet switcher in header */
+  .pet-switcher {
+    display: flex; align-items: center; gap: 6px;
+    background: #F5F5F5; border-radius: 20px;
+    padding: 4px 10px 4px 4px; cursor: pointer;
+    font-size: 12px; font-weight: 600; color: #555;
+    transition: background 0.15s;
+  }
+  .pet-switcher:hover { background: #EEEEEE; }
+  .pet-switcher .switcher-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .pet-switcher .switcher-avatar.cat-sw { background: #FFF3E0; }
+  .pet-switcher .switcher-avatar.dog-sw { background: #E3F2FD; }
+  .pet-switcher .chevron { font-size: 10px; color: #BBB; margin-left: 2px; }
+
+  /* Pet name label on records */
+  .pet-label {
+    font-size: 9px; padding: 2px 7px; border-radius: 6px;
+    font-weight: 600; margin-left: 4px;
+  }
+  .pet-label.cat-l { background: #FFF3E0; color: #E65100; }
+  .pet-label.dog-l { background: #E3F2FD; color: #1565C0; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- ====================================================================== -->
+<!-- PAGE 1: 首页 - 随身翻译机 -->
+<!-- ====================================================================== -->
+<div>
+<div class="phone-label">📱 首页 · 随身翻译机</div>
+<div class="phone" style="position:relative;">
+  <div class="status-bar"><span>9:41</span><span>📶 🔋 91%</span></div>
+  <div class="header">
+    <div>
+      <h1>🐾 宠语 PetVoice</h1>
+      <div class="sub">拍一段，秒懂你家毛孩子</div>
+    </div>
+    <div class="pet-switcher" onclick="document.getElementById('pet-switch-sheet').style.display='block'" title="切换宠物">
+      <div class="switcher-avatar cat-sw">🐱</div>
+      <span>年糕</span>
+      <span class="chevron">▾</span>
+    </div>
+  </div>
+  <div class="scroll">
+
+    <!-- VIEWFINDER + CTA — the visual center of the page -->
+    <div class="viewfinder">
+      <div class="viewfinder-inner">
+        <div class="lens-icon">📸</div>
+        <div class="hint">把<span id="home-pet-hint">猫咪</span>框进来，按下方按钮<strong>开始分析</strong></div>
+      </div>
+      <div class="viewfinder-bar">
+        <div class="capture-btn" onclick="document.getElementById('sheet').style.display='block'">🎬 拍摄分析</div>
+        <div class="capture-btn secondary" onclick="document.getElementById('sheet').style.display='block'">📂 从相册选</div>
+      </div>
+    </div>
+
+    <!-- Value prop — -->
+    <div class="value-prop">
+      不确定猫咪是在求关注还是不舒服？<br>
+      <span class="highlight">拍30秒</span> → AI告诉你它在想什么
+    </div>
+
+    <!-- Recent Check Records -->
+    <div class="section-header">
+      <div class="title">📋 最近检查记录</div>
+      <div class="count">共 3 次</div>
+    </div>
+
+   <div class="check-record">
+  <!-- 容器部分 -->
+  <div class="record-thumb warn">
+    <svg viewBox="0 0 1304 1024" width="24" height="24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M1053.32 986.19a140.89 165.75 45 1 0-199.25-199.25 140.89 165.75 45 1 0 199.25 199.25z" fill="#c7f5fe"></path>
+      <path d="M521.72 32.34a135.92 165.75 57.07 1 0-278.24 180.21 135.92 165.75 57.07 1 0 278.24-180.21z" fill="#f3f798"></path>
+      <path d="M665.68 948.58a144.84 185.03 45 1 0-204.83-204.83 144.84 185.03 45 1 0 204.83 204.83z" fill="#fcc8f8"></path>
+      <path d="M463.82 417.77a144.84 185.03 51.71 1 0-290.46 229.31 144.84 185.03 51.71 1 0 290.46-229.31z" fill="#eab4f8"></path>
+      <path d="M641.49 109.19c118.35-103.69 285.13-56.06 403.54 79.2c118.41 135.26 143.87 306.76 25.63 410.69-118.23 103.93-300.21 62.78-428.87-57.02-102.66-154.29-118.72-329.12-0.3-432.87z" fill="#bfcfff"></path>
+    </svg>
+  </div>
+  
+  <div class="record-info">
+    <div class="label">
+      舔左前爪
+      <span class="pet-label cat-l">🐱 年糕</span>
+      <span class="ai-badge">AI分析</span>
+    </div>
+    <div class="summary">频率偏高（8次/10min），可能与皮肤不适有关…</div>
+  </div>
+  
+  <div class="record-time">今天 14:22</div>
+</div>
+    <div class="check-record">
+      <div class="record-thumb normal">😴</div>
+      <div class="record-info">
+        <div class="label">午睡中<span class="pet-label cat-l">🐱 年糕</span><span class="ai-badge">AI分析</span></div>
+        <div class="summary">深度放松状态，呼吸平稳，一切正常</div>
+      </div>
+      <div class="record-time">今天 13:05</div>
+    </div>
+    <div class="check-record">
+      <div class="record-thumb normal">🎾</div>
+      <div class="record-info">
+        <div class="label">玩耍互动<span class="pet-label dog-l">🐶 布丁</span><span class="ai-badge">AI分析</span></div>
+        <div class="summary">追球5次后趴下休息，精力消耗正常</div>
+      </div>
+      <div class="record-time">昨天 20:15</div>
+    </div>
+
+  </div>
+
+  <div class="nav">
+    <div class="nav-item active"><span class="nav-icon">🏠</span>首页</div>
+    <div class="nav-item"><span class="nav-icon">📖</span>图鉴</div>
+    <div style="display:flex;flex-direction:column;align-items:center;">
+      <div class="nav-capture" onclick="document.getElementById('sheet').style.display='block'" title="拍摄分析">📸</div>
+      <div class="nav-capture-label">拍摄</div>
+    </div>
+    <div class="nav-item"><span class="nav-icon">🔔</span>提醒</div>
+    <div class="nav-item"><span class="nav-icon">👤</span>我的</div>
+  </div>
+
+  <!-- Hidden action sheet (visible on click in demo) -->
+  <div class="action-sheet" id="sheet" style="display:none;">
+    <div style="font-size:13px;font-weight:700;color:#333;text-align:center;margin-bottom:8px;">选择采集方式</div>
+    <div class="option"><span class="opt-icon">🎬</span>拍摄一段视频（30秒内最佳）</div>
+    <div class="option"><span class="opt-icon">🎤</span>录制叫声（猫叫/狗吠）</div>
+    <div class="option"><span class="opt-icon">🖼️</span>拍一张照片（检查皮肤/牙齿/排泄物）</div>
+    <div class="cancel" onclick="document.getElementById('sheet').style.display='none'">取消</div>
+  </div>
+
+  <!-- Pet switcher action sheet -->
+  <div class="action-sheet" id="pet-switch-sheet" style="display:none;">
+    <div style="font-size:13px;font-weight:700;color:#333;text-align:center;margin-bottom:8px;">切换宠物</div>
+    <div class="option" onclick="document.getElementById('pet-switch-sheet').style.display='none'">
+      <span class="opt-icon">🐱</span>年糕 · 英短蓝猫 · 2岁 ♀
+    </div>
+    <div class="option" onclick="document.getElementById('pet-switch-sheet').style.display='none'">
+      <span class="opt-icon">🐶</span>布丁 · 金毛 · 1岁 ♂
+    </div>
+    <div class="cancel" onclick="document.getElementById('pet-switch-sheet').style.display='none'">取消</div>
+  </div>
+</div>
+</div>
+
+<!-- ====================================================================== -->
+<!-- PAGE 2: AI分析结果页 -->
+<!-- ====================================================================== -->
+<div>
+<div class="phone-label">📱 AI分析结果 · 主人刚拍完30秒视频</div>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span>📶 🔋 91%</span></div>
+  <div class="header">
+    <div>
+      <h1>🔍 分析结果</h1>
+      <div class="sub">🐱 年糕 · 刚刚拍摄 · 30秒视频</div>
+    </div>
+    <span style="font-size:11px;background:#E3F2FD;color:#1565C0;padding:4px 10px;border-radius:10px;font-weight:600;">GPT-4V</span>
+  </div>
+  <div class="scroll">
+
+    <!-- Video still placeholder -->
+    <div class="video-still">
+      🐱🦶
+      <div class="timestamp">00:30</div>
+    </div>
+
+    <!-- Primary result -->
+    <div class="result-block">
+      <div class="emotion-banner">
+        <div class="big-emoji">😟</div>
+        <div>
+          <div class="label">存在轻度焦虑信号</div>
+          <div class="conf">AI置信度 87% · 基于姿态+行为+叫声综合分析</div>
+        </div>
+      </div>
+      <div class="tag-row">
+        <span class="tag warn">反复舔左前爪</span>
+        <span class="tag warn">频率8次/10min（正常≤2次）</span>
+        <span class="tag info">耳朵频繁后转</span>
+        <span class="tag info">尾巴快速甩动</span>
+      </div>
+      <div class="ai-speech">
+        💬 <b>年糕可能在跟你说：</b>"左前爪这里有东西让我不舒服，可能是皮肤痒、沾了东西、或者有点疼。我也不确定，所以一直在舔。"<br><br>
+        🏥 <b>是否要去看医生？</b>等级 2/5 —— 建议你先翻看一下它的爪垫，看看有没有红肿、异物或伤口。观察24小时，如果舔舐没停或者开始跛行，再考虑就医。
+      </div>
+      <div style="font-size:10px;color:#BBB;margin-top:8px;">⚠ AI分析仅供参考，不能替代兽医诊断。紧急情况请立即就医。</div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="action-row">
+      <div class="btn primary">✓ 确认：确实在舔爪</div>
+      <div class="btn outline">✗ 不对，它在洗脸</div>
+    </div>
+
+    <!-- Previous checks by this user -->
+    <div class="section-header" style="margin-top:16px;">
+      <div class="title">历史同类记录</div>
+      <div class="count">近30天</div>
+    </div>
+    <div class="check-record">
+      <div class="record-thumb warn">🦶</div>
+      <div class="record-info">
+        <div class="label">舔右前爪<span class="pet-label cat-l">🐱 年糕</span><span class="ai-badge">AI分析</span></div>
+        <div class="summary">当时确认是猫砂沾在爪缝里，清理后恢复正常</div>
+      </div>
+      <div class="record-time">2周前</div>
+    </div>
+
+  </div>
+
+  <!-- Simplified nav for result page -->
+  <div style="display:flex;justify-content:space-around;padding:10px 24px 18px;border-top:1px solid #f0f0f0;background:#fff;">
+    <div class="btn outline" style="flex:1;margin:0 4px;">📤 分享给兽医</div>
+    <div class="btn primary" style="flex:1;margin:0 4px;">📋 加入健康档案</div>
+  </div>
+</div>
+</div>
+
+<!-- ====================================================================== -->
+<!-- PAGE 3: 提醒中心 (based on check records only) -->
+<!-- ====================================================================== -->
+<div>
+<div class="phone-label">📱 提醒中心 · 基于检查记录的智能提醒</div>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span>📶 🔋 91%</span></div>
+  <div class="header">
+    <div>
+      <h1>🔔 提醒中心</h1>
+      <div class="sub">🐱 年糕 · 基于你最近3次检查</div>
+    </div>
+    <span style="font-size:11px;background:#FFF3E0;color:#E65100;padding:4px 10px;border-radius:10px;font-weight:600;">1项需关注</span>
+  </div>
+  <div class="scroll">
+
+    <!-- Intelligent nudge — NOT from 24/7 monitoring, but from AI pattern matching across checks -->
+    <div class="alert-item high">
+      <div class="alert-name">🦶 舔爪行为 — 建议复查</div>
+      <div class="alert-meta">今天 14:22 检查时发现 <span class="compare-badge">2周内第2次</span></div>
+      <div class="alert-body">
+        你在<b>今天</b>和<b>2周前</b>分别记录到了舔爪行为（左前爪 vs 右前爪）。虽然上次确认是猫砂问题，但短期内换爪反复出现值得留意。<br><br>
+        💡 <b>建议：</b>下次检查时可以翻开爪垫拍一张照片，AI可以帮你对比正常 vs 异常。
+      </div>
+    </div>
+
+    <div class="alert-item">
+      <div class="alert-name">⏰ 检查提醒：你已2天没给年糕做检查了</div>
+      <div class="alert-meta">轻度提醒</div>
+      <div class="alert-body">
+        定期观察宠物状态有助于AI建立更准确的"正常行为基线"。不一定要拍很久，<b>每天随手15秒就能帮助AI更懂年糕</b>。
+      </div>
+    </div>
+
+    <div class="section-header" style="margin-top:16px;">
+      <div class="title">📬 已读提醒</div>
+    </div>
+    <div class="alert-item" style="border-left-color:#CCC;">
+      <div class="alert-name" style="color:#999;">2周前：右前爪舔舐（已解决）</div>
+      <div class="alert-meta">主人已确认：猫砂沾爪缝，清理后正常</div>
+    </div>
+
+  </div>
+  <div class="nav">
+    <div class="nav-item"><span class="nav-icon">🏠</span>首页</div>
+    <div class="nav-item"><span class="nav-icon">📖</span>图鉴</div>
+    <div style="display:flex;flex-direction:column;align-items:center;">
+      <div class="nav-capture" onclick="document.getElementById('sheet').style.display='block'" title="拍摄分析">📸</div>
+      <div class="nav-capture-label">拍摄</div>
+    </div>
+    <div class="nav-item active"><span class="nav-icon">🔔</span>提醒</div>
+    <div class="nav-item"><span class="nav-icon">👤</span>我的</div>
+  </div>
+</div>
+</div>
+
+<!-- ====================================================================== -->
+<!-- PAGE 4: 异常行为图鉴 -->
+<!-- ====================================================================== -->
+<div>
+<div class="phone-label">📱 异常行为图鉴 · 常见宠物异常行为识别指南</div>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span>📶 🔋 91%</span></div>
+  <div class="header">
+    <div>
+      <h1>📖 异常行为图鉴</h1>
+      <div class="sub">拍之前先看看，AI能帮你识别这些</div>
+    </div>
+  </div>
+  <div class="scroll">
+
+    <!-- Search bar (decorative) -->
+    <div class="atlas-search">🔍 搜索异常行为、症状关键词…</div>
+
+    <!-- Category tabs -->
+    <div class="atlas-category-tabs">
+      <div class="atlas-cat-tab active">全部</div>
+      <div class="atlas-cat-tab">🐱 猫咪</div>
+      <div class="atlas-cat-tab">🐶 狗狗</div>
+      <div class="atlas-cat-tab">🦴 骨骼</div>
+      <div class="atlas-cat-tab">👁️ 五官</div>
+      <div class="atlas-cat-tab">🫁 呼吸</div>
+    </div>
+
+    <!-- Highlight banner -->
+    <div class="atlas-highlight">
+      <h3>💡 你知道吗？</h3>
+      <p>拍视频时把异常行为框在画面中央，AI能更准确地识别。不确定是不是异常？<b>拍就对了</b>，让AI帮你判断！</p>
+    </div>
+
+    <!-- Card grid -->
+    <div class="atlas-grid">
+
+      <!-- Card 1: 过度舔舐 -->
+      <div class="atlas-card">
+        <div class="atlas-card-img" style="background:#FFF8E1;">
+          🦶👅
+          <div class="severity-dot mid"></div>
+        </div>
+        <div class="atlas-card-body">
+          <div class="card-title">过度舔舐/啃咬</div>
+          <div class="card-desc">频繁舔同一部位，可能皮肤过敏、寄生虫或焦虑</div>
+          <div class="card-tags"><span class="sev-tag orange">中风险</span></div>
+        </div>
+      </div>
+
+      <!-- Card 2: 跛行 -->
+      <div class="atlas-card">
+        <div class="atlas-card-img" style="background:#FFEBEE;">
+          🦵❗
+          <div class="severity-dot high"></div>
+        </div>
+        <div class="atlas-card-body">
+          <div class="card-title">跛行/抬脚</div>
+          <div class="card-desc">走路一瘸一拐或不敢着地，可能是关节炎或爪垫异物</div>
+          <div class="card-tags"><span class="sev-tag red">高风险</span></div>
+        </div>
+      </div>
+
+      <!-- Card 3: 眼部异常 -->
+      <div class="atlas-card">
+        <div class="atlas-card-img" style="background:#E3F2FD;">
+          👁️💧
+          <div class="severity-dot mid"></div>
+        </div>
+        <div class="atlas-card-body">
+          <div class="card-title">眼部流泪/红肿</div>
+          <div class="card-desc">眼泪增多、眼白发红、眯眼，可能是感染或角膜损伤</div>
+          <div class="card-tags"><span class="sev-tag orange">中风险</span></div>
+        </div>
+      </div>
+
+      <!-- Card 4: 呕吐 -->
+      <div class="atlas-card">
+        <div class="atlas-card-img" style="background:#F3E5F5;">
+          🤮💦
+          <div class="severity-dot high"></div>
+        </div>
+        <div class="atlas-card-body">
+          <div class="card-title">呕吐/反胃</div>
+          <div class="card-desc">频繁呕吐、吐黄水或带血丝，需立即关注饮食和肠胃</div>
+          <div class="card-tags"><span class="sev-tag red">高风险</span></div>
+        </div>
+      </div>
+
+      <!-- Card 5: 皮肤红疹 -->
+      <div class="atlas-card">
+        <div class="atlas-card-img" style="background:#FFEBEE;">
+          🔴🩹
+          <div class="severity-dot mid"></div>
+        </div>
+        <div class="atlas-card-body">
+          <div class="card-title">皮肤红疹/脱毛</div>
+          <div class="card-desc">局部脱毛、红斑、结痂，可能是真菌感染或螨虫</div>
+          <div class="card-tags"><span class="sev-tag orange">中风险</span></div>
+        </div>
+      </div>
+
+      <!-- Card 6: 腹泻 -->
+      <div class="atlas-card">
+        <div class="atlas-card-img" style="background:#FFF8E1;">
+          💩⚠️
+          <div class="severity-dot mid"></div>
+        </div>
+        <div class="atlas-card-body">
+          <div class="card-title">腹泻/软便</div>
+          <div class="card-desc">大便不成形、带血或黏液，注意饮食变化和寄生虫</div>
+          <div class="card-tags"><span class="sev-tag orange">中风险</span></div>
+        </div>
+      </div>
+
+      <!-- Card 7: 精神萎靡 -->
+      <div class="atlas-card">
+        <div class="atlas-card-img" style="background:#ECEFF1;">
+          😴💤
+          <div class="severity-dot high"></div>
+        </div>
+        <div class="atlas-card-body">
+          <div class="card-title">精神萎靡/嗜睡</div>
+          <div class="card-desc">不玩耍、躲角落、对呼唤无反应，可能发烧或内脏问题</div>
+          <div class="card-tags"><span class="sev-tag red">高风险</span></div>
+        </div>
+      </div>
+
+      <!-- Card 8: 咳嗽喷嚏 -->
+      <div class="atlas-card">
+        <div class="atlas-card-img" style="background:#E3F2FD;">
+          🤧😤
+          <div class="severity-dot mid"></div>
+        </div>
+        <div class="atlas-card-body">
+          <div class="card-title">咳嗽/打喷嚏</div>
+          <div class="card-desc">频繁咳嗽、打喷嚏、流鼻涕，可能是呼吸道感染</div>
+          <div class="card-tags"><span class="sev-tag orange">中风险</span></div>
+        </div>
+      </div>
+
+      <!-- Card 9: 耳朵异常 -->
+      <div class="atlas-card">
+        <div class="atlas-card-img" style="background:#FFF3E0;">
+          👂🦠
+          <div class="severity-dot mid"></div>
+        </div>
+        <div class="atlas-card-body">
+          <div class="card-title">频繁甩头/抓耳</div>
+          <div class="card-desc">不停甩头、用爪子抓耳朵，耳道可能有炎症或耳螨</div>
+          <div class="card-tags"><span class="sev-tag orange">中风险</span></div>
+        </div>
+      </div>
+
+      <!-- Card 10: 呼吸异常 -->
+      <div class="atlas-card">
+        <div class="atlas-card-img" style="background:#FFEBEE;">
+          🫁📈
+          <div class="severity-dot high"></div>
+        </div>
+        <div class="atlas-card-body">
+          <div class="card-title">呼吸急促/喘气</div>
+          <div class="card-desc">静止时张口呼吸、腹式呼吸，可能是心肺问题或中暑</div>
+          <div class="card-tags"><span class="sev-tag red">高风险</span></div>
+        </div>
+      </div>
+
+    </div><!-- .atlas-grid -->
+
+  </div>
+  <div class="nav">
+    <div class="nav-item"><span class="nav-icon">🏠</span>首页</div>
+    <div class="nav-item active"><span class="nav-icon">📖</span>图鉴</div>
+    <div style="display:flex;flex-direction:column;align-items:center;">
+      <div class="nav-capture" onclick="document.getElementById('sheet').style.display='block'" title="拍摄分析">📸</div>
+      <div class="nav-capture-label">拍摄</div>
+    </div>
+    <div class="nav-item"><span class="nav-icon">🔔</span>提醒</div>
+    <div class="nav-item"><span class="nav-icon">👤</span>我的</div>
+  </div>
+</div>
+</div>
+
+<!-- ====================================================================== -->
+<!-- PAGE 5: 我的 · 宠物档案 & 个人中心 -->
+<!-- ====================================================================== -->
+<div>
+<div class="phone-label">📱 我的 · 宠物档案管理</div>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span>📶 🔋 91%</span></div>
+  <div class="header">
+    <div>
+      <h1>👤 我的</h1>
+      <div class="sub">宠物档案 · 设置</div>
+    </div>
+    <span style="font-size:11px;background:#F5F5F5;color:#888;padding:4px 10px;border-radius:10px;font-weight:500;">编辑</span>
+  </div>
+  <div class="scroll">
+
+    <!-- User info -->
+    <div class="user-card">
+      <div class="user-avatar">🙋</div>
+      <div class="user-info">
+        <h3>铲屎官小李</h3>
+        <div class="meta">养宠 3 年 · 共 2 只毛孩子</div>
+      </div>
+    </div>
+
+    <!-- Pet Profiles -->
+    <div class="section-title-row">
+      <div class="title">🐾 我的宠物档案</div>
+      <div class="add-pet-btn">＋ 添加宠物</div>
+    </div>
+
+    <!-- Pet 1: 年糕 (current) -->
+    <div class="pet-card current">
+      <div class="current-badge">✓ 当前</div>
+      <div class="pet-avatar cat">🐱</div>
+      <div class="pet-info">
+        <div class="pet-name">年糕</div>
+        <div class="pet-details">英国短毛猫 · 2岁 · ♀ 已绝育</div>
+        <div class="pet-tags">
+          <span class="pet-tag">⚖️ 4.2kg</span>
+          <span class="pet-tag">🍖 皇家猫粮</span>
+          <span class="pet-tag">💉 疫苗齐全</span>
+        </div>
+      </div>
+      <div class="edit-btn">编辑</div>
+    </div>
+
+    <!-- Pet 2: 布丁 -->
+    <div class="pet-card">
+      <div class="pet-avatar dog">🐶</div>
+      <div class="pet-info">
+        <div class="pet-name">布丁</div>
+        <div class="pet-details">金毛寻回犬 · 1岁 · ♂ 未绝育</div>
+        <div class="pet-tags">
+          <span class="pet-tag">⚖️ 28.5kg</span>
+          <span class="pet-tag">🍖 渴望狗粮</span>
+          <span class="pet-tag">💉 疫苗齐全</span>
+        </div>
+      </div>
+      <div class="edit-btn">编辑</div>
+    </div>
+
+    <!-- Quick stats -->
+    <div style="display:flex;gap:10px;margin:16px 0;">
+      <div style="flex:1;background:#FFF8E1;border-radius:14px;padding:14px;text-align:center;">
+        <div style="font-size:24px;font-weight:800;color:#E65100;">17</div>
+        <div style="font-size:10px;color:#999;">年糕检查次数</div>
+      </div>
+      <div style="flex:1;background:#E3F2FD;border-radius:14px;padding:14px;text-align:center;">
+        <div style="font-size:24px;font-weight:800;color:#1565C0;">5</div>
+        <div style="font-size:10px;color:#999;">布丁检查次数</div>
+      </div>
+    </div>
+
+    <!-- Menu items -->
+    <div class="section-title-row" style="margin-top:8px;">
+      <div class="title">⚙️ 设置</div>
+    </div>
+    <div style="background:#fff;border-radius:16px;padding:4px 16px;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+      <div class="profile-menu-item"><span class="menu-icon">🔔</span>提醒设置<span class="arrow">›</span></div>
+      <div class="profile-menu-item"><span class="menu-icon">📋</span>健康档案汇总<span class="arrow">›</span></div>
+      <div class="profile-menu-item"><span class="menu-icon">🏥</span>我的兽医<span class="arrow">›</span></div>
+      <div class="profile-menu-item"><span class="menu-icon">👪</span>家庭成员共享<span class="arrow">›</span></div>
+      <div class="profile-menu-item"><span class="menu-icon">❓</span>帮助与反馈<span class="arrow">›</span></div>
+    </div>
+
+  </div>
+  <div class="nav">
+    <div class="nav-item"><span class="nav-icon">🏠</span>首页</div>
+    <div class="nav-item"><span class="nav-icon">📖</span>图鉴</div>
+    <div style="display:flex;flex-direction:column;align-items:center;">
+      <div class="nav-capture" onclick="document.getElementById('sheet').style.display='block'" title="拍摄分析">📸</div>
+      <div class="nav-capture-label">拍摄</div>
+    </div>
+    <div class="nav-item"><span class="nav-icon">🔔</span>提醒</div>
+    <div class="nav-item active"><span class="nav-icon">👤</span>我的</div>
+  </div>
+</div>
+</div>
+
+</div><!-- .container -->
+
+<script>
+  // Simple demo: clicking anywhere on viewfinder inner opens action sheet
+  document.querySelectorAll('.viewfinder-inner').forEach(el => {
+    el.addEventListener('click', () => {
+      document.getElementById('sheet').style.display = 'block';
+    });
+  });
+  // Also the capture buttons
+  document.querySelectorAll('.viewfinder-bar .capture-btn').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('sheet').style.display = 'block';
+    });
+  });
+
+  // Center nav capture buttons — all open the same action sheet
+  document.querySelectorAll('.nav-capture').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('sheet').style.display = 'block';
+    });
+  });
+
+  // Pet switcher: clicking a pet in the switch sheet updates the header
+  document.querySelectorAll('#pet-switch-sheet .option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      const text = opt.textContent.trim();
+      const isCat = text.includes('年糕');
+      const switcher = document.querySelector('.pet-switcher');
+      const avatar = switcher.querySelector('.switcher-avatar');
+      const name = switcher.querySelector('span');
+      if (isCat) {
+        avatar.className = 'switcher-avatar cat-sw';
+        avatar.textContent = '🐱';
+        name.textContent = '年糕';
+        const hint = document.getElementById('home-pet-hint');
+        if (hint) hint.textContent = '猫咪';
+      } else {
+        avatar.className = 'switcher-avatar dog-sw';
+        avatar.textContent = '🐶';
+        name.textContent = '布丁';
+        const hint = document.getElementById('home-pet-hint');
+        if (hint) hint.textContent = '狗狗';
+      }
+    });
+  });
+
+  // Atlas category tabs: click to switch active
+  document.querySelectorAll('.atlas-cat-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      tab.parentElement.querySelectorAll('.atlas-cat-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+    });
+  });
+
+  // Atlas cards: click to open capture (suggest user take photo of this behavior)
+  document.querySelectorAll('.atlas-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const title = card.querySelector('.card-title').textContent;
+      // Show a brief toast-like effect — for demo just open action sheet
+      document.getElementById('sheet').style.display = 'block';
+    });
+  });
+</script>
+
+</body>
+</html>
